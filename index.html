@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>CropGuard AI — Real-Time Weather-Aware Agronomic Advisory</title>
+  <meta name="description" content="AI-powered agriculture & climate resilience app transforming raw crop leaf photos and live weather signals into weather-safe treatment advisories.">
+  
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <div id="app-container">
+    
+    <!-- Top Header -->
+    <header class="app-header">
+      <a href="#" class="brand" id="brand-logo">
+        <div class="brand-icon">🌱</div>
+        <div class="brand-text">
+          <span class="brand-name" data-i18n="appName">CropGuard AI</span>
+          <span class="brand-tagline" data-i18n="tagline">See. Know. Act at right time.</span>
+        </div>
+      </a>
+      <div class="header-controls">
+        <button class="btn-pill btn-demo" id="btn-quick-demo" data-i18n="tryDemo">
+          ⚡ Try Demo Scan
+        </button>
+        <button class="btn-pill" id="btn-lang-toggle">
+          🌐 <span id="lang-label">EN</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Toast Notification Overlay -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Main Content Router Area -->
+    <main class="main-content">
+      
+      <!-- ================= DASHBOARD VIEW ================= -->
+      <section class="view-section active" id="view-dashboard">
+        
+        <!-- Hero Banner -->
+        <div class="card card-hero">
+          <div class="card-hero-bg-icon">🌾</div>
+          <p style="text-transform: uppercase; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.8px; margin-bottom: 4px; opacity: 0.9;" data-i18n="yourField">YOUR FIELD ADVISOR</p>
+          <h1 style="font-size: 1.35rem; margin-bottom: 6px;">Protect Your Crop Health with AI & Weather Intelligence</h1>
+          <p style="font-size: 0.82rem; margin-bottom: 16px;" data-i18n="tagline">See the problem. Know what to do. Act at the right time.</p>
+          <button class="btn-primary" id="btn-hero-scan">
+            <span style="font-size: 1.2rem;">📷</span> <span data-i18n="scanCrop">Scan My Crop</span>
+          </button>
+        </div>
+
+        <!-- Location & Weather Widget -->
+        <div class="weather-widget" id="weather-widget">
+          <div class="weather-header">
+            <div class="weather-location">
+              <span>📍</span>
+              <span id="weather-loc-text">Guntur, Andhra Pradesh</span>
+              <button class="location-change-btn" id="btn-change-loc" data-i18n="changeLocation">Change</button>
+            </div>
+            <span style="font-size: 0.75rem; background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 12px;" id="weather-source-badge">Live Signals</span>
+          </div>
+
+          <div class="weather-main">
+            <div>
+              <div class="temp-large" id="weather-temp">29°C</div>
+              <div class="weather-cond" id="weather-cond">Partly Cloudy</div>
+            </div>
+            <div style="font-size: 3rem; line-height: 1;" id="weather-icon">🌦️</div>
+          </div>
+
+          <div class="weather-grid">
+            <div>
+              <div class="weather-stat-label" data-i18n="humidity">Humidity</div>
+              <div class="weather-stat-val" id="weather-humidity">78%</div>
+            </div>
+            <div>
+              <div class="weather-stat-label" data-i18n="rainChance">Rain Chance</div>
+              <div class="weather-stat-val" id="weather-rain-prob">65%</div>
+            </div>
+            <div>
+              <div class="weather-stat-label" data-i18n="windSpeed">Wind Speed</div>
+              <div class="weather-stat-val" id="weather-wind">14 km/h</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dynamic Field Alerts Section -->
+        <div class="mb-4" id="dashboard-alerts-container">
+          <h3 class="mb-2" style="font-size: 0.95rem; display: flex; align-items: center; gap: 6px;">
+            <span>🔔</span> <span data-i18n="alerts">Active Field Alerts</span>
+          </h3>
+          <div id="alerts-list">
+            <!-- Dynamic alerts rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Recent Scans Section -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h3 style="font-size: 0.95rem;" data-i18n="latestScan">Recent Crop Scans</h3>
+            <a href="#" id="link-view-all-history" style="font-size: 0.8rem; color: var(--primary-dark); font-weight: 700; text-decoration: none;">View All →</a>
+          </div>
+          <div id="recent-scans-list">
+            <!-- Recent items rendered by JS -->
+          </div>
+        </div>
+
+      </section>
+
+
+      <!-- ================= CROP SCAN WIZARD VIEW ================= -->
+      <section class="view-section" id="view-scan">
+        
+        <!-- Step Indicator -->
+        <div style="display: flex; gap: 4px; margin-bottom: 16px;">
+          <div class="wizard-bar-segment" id="wiz-bar-1" style="flex:1; height: 4px; background: var(--primary-dark); border-radius: 2px;"></div>
+          <div class="wizard-bar-segment" id="wiz-bar-2" style="flex:1; height: 4px; background: #e2e8f0; border-radius: 2px;"></div>
+          <div class="wizard-bar-segment" id="wiz-bar-3" style="flex:1; height: 4px; background: #e2e8f0; border-radius: 2px;"></div>
+        </div>
+
+        <!-- Wizard Step 1: Select Crop -->
+        <div class="wizard-step-pane" id="step-pane-1">
+          <h2 class="mb-2" data-i18n="step1Title">Step 1 — Select Crop</h2>
+          <p class="mb-4">Choose the crop you are inspecting today:</p>
+          <div class="crop-grid" id="crop-selector-grid">
+            <!-- Rendered by JS -->
+          </div>
+          <button class="btn-primary" id="btn-step1-next" disabled>
+            Continue to Upload Photo →
+          </button>
+        </div>
+
+        <!-- Wizard Step 2: Upload Image -->
+        <div class="wizard-step-pane hidden" id="step-pane-2">
+          <div class="flex items-center justify-between mb-2">
+            <h2 data-i18n="step2Title">Step 2 — Upload Photo</h2>
+            <button class="btn-pill" id="btn-step2-back">← Back</button>
+          </div>
+          <p class="mb-4">Take or upload a clear photo of the diseased leaf:</p>
+
+          <!-- Upload Dropzone -->
+          <div class="upload-dropzone" id="upload-dropzone">
+            <input type="file" id="file-input-hidden" accept="image/jpeg,image/jpg,image/png,image/webp" capture="environment" style="display: none;">
+            <div class="upload-icon">📷</div>
+            <h3 style="font-size: 0.95rem; margin-bottom: 4px;" data-i18n="dragDrop">Tap to Take Photo or Drag Image Here</h3>
+            <p style="font-size: 0.78rem;" data-i18n="orBrowse">Supports JPG, PNG, WEBP up to 10MB</p>
+          </div>
+
+          <!-- Sample Preset Photos -->
+          <div style="margin-top: 14px;">
+            <p style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); margin-bottom: 6px;" data-i18n="samplePhotos">
+              Or tap a sample demo leaf photo:
+            </p>
+            <div class="sample-photos-row" id="sample-photos-row">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+
+          <!-- Image Preview -->
+          <div class="image-preview-container hidden" id="image-preview-box">
+            <img src="" alt="Selected leaf preview" class="image-preview" id="image-preview-img">
+            <div class="preview-overlay">
+              <span style="color: white; font-size: 0.8rem; font-weight: 600;" id="preview-filename">leaf_photo.jpg</span>
+              <button class="btn-pill" id="btn-remove-photo" style="background: rgba(239, 68, 68, 0.85); color: white; border: none;">Remove</button>
+            </div>
+          </div>
+
+          <button class="btn-primary mt-4" id="btn-step2-next" disabled>
+            Continue to Field Context →
+          </button>
+        </div>
+
+        <!-- Wizard Step 3: Field Context -->
+        <div class="wizard-step-pane hidden" id="step-pane-3">
+          <div class="flex items-center justify-between mb-2">
+            <h2 data-i18n="step3Title">Step 3 — Field Context</h2>
+            <button class="btn-pill" id="btn-step3-back">← Back</button>
+          </div>
+          <p class="mb-4">Add optional details to improve AI diagnosis accuracy:</p>
+
+          <form id="form-field-context">
+            <div class="card" style="padding: 14px;">
+              <div style="margin-bottom: 12px;">
+                <label style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 4px;" data-i18n="cropAge">Crop Age / Stage</label>
+                <select id="ctx-crop-age" style="width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border-color); font-size: 0.85rem;">
+                  <option value="Vegetative Stage (15-30 days)">Vegetative Stage (15-30 days)</option>
+                  <option value="Tillering / Flowering Stage (30-60 days)" selected>Tillering / Flowering Stage (30-60 days)</option>
+                  <option value="Maturation Stage (60+ days)">Maturation Stage (60+ days)</option>
+                </select>
+              </div>
+
+              <div style="margin-bottom: 12px;">
+                <label style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 4px;" data-i18n="affectedArea">Estimated Area Affected</label>
+                <select id="ctx-affected-area" style="width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border-color); font-size: 0.85rem;">
+                  <option value="Localized (< 10% of field)">Localized (&lt; 10% of field)</option>
+                  <option value="Moderate (10% - 30% of field)" selected>Moderate (10% - 30% of field)</option>
+                  <option value="Widespread (> 30% of field)">Widespread (&gt; 30% of field)</option>
+                </select>
+              </div>
+
+              <div style="margin-bottom: 8px;">
+                <label style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 4px;" data-i18n="symptomsNoticed">Key Symptoms Noticed</label>
+                <input type="text" id="ctx-symptoms" placeholder="e.g. Yellow margins, brown spots, leaf curling" style="width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border-color); font-size: 0.85rem;">
+              </div>
+            </div>
+
+            <button type="button" class="btn-primary" id="btn-start-analysis" data-i18n="analyzeNow">
+              🔍 Analyze Crop Health
+            </button>
+          </form>
+        </div>
+
+        <!-- Wizard Step 4: AI Scanning Animation Card -->
+        <div class="wizard-step-pane hidden" id="step-pane-4">
+          <div class="card scanning-card">
+            <h2 class="mb-2" data-i18n="step4Title">Analyzing Leaf & Weather...</h2>
+            <p class="mb-4">Converting leaf patterns & live weather into actionable guidance.</p>
+
+            <div class="scanner-visual">
+              <img src="" id="scanner-preview-img" alt="Scanning leaf" class="scanner-img">
+              <div class="scanner-line"></div>
+            </div>
+
+            <div class="progress-steps">
+              <div class="progress-step active" id="pstep-1">
+                <span class="step-icon">1</span>
+                <span>Extracting leaf structure & spot patterns...</span>
+              </div>
+              <div class="progress-step" id="pstep-2">
+                <span class="step-icon">2</span>
+                <span>Checking disease database & symptom match...</span>
+              </div>
+              <div class="progress-step" id="pstep-3">
+                <span class="step-icon">3</span>
+                <span>Evaluating humidity, wind & rain risks...</span>
+              </div>
+              <div class="progress-step" id="pstep-4">
+                <span class="step-icon">4</span>
+                <span>Calculating optimal safe treatment window...</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+
+      <!-- ================= RESULT & AGRONOMIC ADVISORY VIEW ================= -->
+      <section class="view-section" id="view-result">
+        
+        <div class="flex items-center justify-between mb-4">
+          <button class="btn-pill" id="btn-result-back">← Back</button>
+          <span style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted);" id="result-timestamp">Today</span>
+        </div>
+
+        <!-- 🔴 DIAGNOSIS CARD (What is wrong) -->
+        <div class="card">
+          <div class="flex items-center justify-between mb-2">
+            <span class="severity-badge severity-moderate" id="res-severity-badge">🔴 Moderate</span>
+            <span style="font-size: 0.8rem; font-weight: 700; color: var(--primary-dark);" id="res-crop-name">Rice</span>
+          </div>
+
+          <p style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted);" data-i18n="likelyDiagnosis">LIKELY DIAGNOSIS</p>
+          <h1 style="font-size: 1.4rem; color: var(--primary-dark); margin: 2px 0 8px 0;" id="res-diagnosis-name">Rice Blast</h1>
+
+          <div>
+            <div class="flex justify-between" style="font-size: 0.8rem; font-weight: 700;">
+              <span data-i18n="confidence">AI Confidence</span>
+              <span id="res-confidence-val">91%</span>
+            </div>
+            <div class="confidence-bar-bg">
+              <div class="confidence-bar-fill" id="res-confidence-bar" style="width: 91%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 🌦 WEATHER ACTION TIMING CARD (KEY DIFFERENTIATOR: When to act) -->
+        <div class="card action-timing-card" id="res-timing-card">
+          <h3 class="mb-2" style="display: flex; align-items: center; gap: 8px;" data-i18n="treatmentTiming">
+            <span>🌦️</span> Treatment Timing Window
+          </h3>
+
+          <div class="timing-status-banner blocked" id="res-timing-banner">
+            <span class="timing-status-icon" id="res-timing-icon">❌</span>
+            <div>
+              <div style="font-weight: 800; font-size: 0.95rem;" id="res-timing-title" data-i18n="doNotSprayNow">Avoid Spraying Right Now</div>
+              <div style="font-size: 0.78rem; opacity: 0.9;" id="res-timing-reason">Rain probability is high (65%). Expected rainfall within 3 hours.</div>
+            </div>
+          </div>
+
+          <div class="window-box">
+            <div style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: #0369a1;" data-i18n="recommendedWindow">RECOMMENDED SPRAY WINDOW</div>
+            <div class="window-time" id="res-window-time">Tomorrow · 6:00 AM – 9:00 AM</div>
+            <div style="font-size: 0.78rem; color: #0284c7; display: flex; gap: 12px;" id="res-window-details">
+              <span>🌧️ Rain: 12%</span>
+              <span>💨 Wind: 7 km/h</span>
+              <span>🌡️ Temp: 24-27°C</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 🟡 WHY WE THINK THIS (Visual Evidence) -->
+        <div class="card">
+          <h3 class="mb-2" style="font-size: 0.95rem; color: var(--text-main);" data-i18n="whyWeThinkThis">Why We Think This (Symptoms Detected)</h3>
+          <ul id="res-symptoms-list" style="list-style: none; padding: 0;">
+            <!-- Rendered by JS -->
+          </ul>
+        </div>
+
+        <!-- 🟢 WHAT SHOULD YOU DO? (Agronomic Advisory Protocol) -->
+        <div class="card">
+          <h2 class="mb-3" style="font-size: 1.1rem; color: var(--primary-dark);" data-i18n="whatShouldYouDo">What Should You Do?</h2>
+
+          <div class="treatment-step">
+            <h4 style="color: var(--primary-dark); margin-bottom: 4px;" data-i18n="immediateAction">1. Immediate Field Action</h4>
+            <p id="res-physical-action">Remove severely infected leaves where practical and destroy plant debris.</p>
+          </div>
+
+          <div class="treatment-step">
+            <h4 style="color: var(--primary-dark); margin-bottom: 6px;" data-i18n="chemicalTreatment">2. Recommended Treatment Protocol</h4>
+            <div style="background: white; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1;">
+              <div style="font-weight: 800; color: var(--text-main);" id="res-treatment-name">Tricyclazole 75% WP</div>
+              <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">
+                <strong>Active Ingredient:</strong> <span id="res-active-ing">Tricyclazole</span><br>
+                <strong>Dosage:</strong> <span id="res-dosage">0.6 g per liter of water (120 g/acre)</span><br>
+                <strong>Pre-Harvest Interval (PHI):</strong> <span id="res-phi">21 Days</span><br>
+                <strong>Safety Precautions:</strong> <span id="res-ppe">Wear gloves & mask. Do not spray near water bodies.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ⚠ TRUST & SAFETY DISCLAIMER -->
+        <div style="background: #fffbeeb0; border: 1px solid #fde047; padding: 10px; border-radius: 12px; font-size: 0.75rem; color: #854d0e; margin-bottom: 16px;" data-i18n="aiDisclaimer">
+          ⚠ This is an AI-assisted assessment, not a substitute for professional agronomic diagnosis. Always verify product labels before application.
+        </div>
+
+        <!-- ACTION BUTTONS -->
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px;">
+          <button class="btn-primary" id="btn-share-advisory" data-i18n="shareAdvisory">
+            📲 Share Advisory
+          </button>
+          <button class="btn-secondary" id="btn-download-advisory" data-i18n="downloadAdvisory">
+            📥 Download
+          </button>
+        </div>
+
+        <button class="btn-secondary" id="btn-res-scan-another" data-i18n="retakePhoto" style="width: 100%; margin-bottom: 24px;">
+          📷 Scan Another Leaf
+        </button>
+
+      </section>
+
+
+      <!-- ================= FARM ALERTS VIEW ================= -->
+      <section class="view-section" id="view-alerts">
+        <h1 class="mb-2" data-i18n="alerts">Farm Alerts</h1>
+        <p class="mb-4">Real-time weather and crop vulnerability alerts for your field location.</p>
+        <div id="full-alerts-list">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+
+
+      <!-- ================= HISTORY VIEW ================= -->
+      <section class="view-section" id="view-history">
+        <div class="flex items-center justify-between mb-2">
+          <h1 data-i18n="history">Scan History</h1>
+          <button class="btn-pill" id="btn-clear-history" style="color: var(--danger-red);">Clear</button>
+        </div>
+        <p class="mb-4">Review saved advisories and past field scans:</p>
+        <div id="full-history-list">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Modal: Location Changer -->
+    <div class="modal-overlay" id="modal-location">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>Set Field Location</h3>
+          <button class="modal-close-btn" id="btn-close-loc-modal">✕</button>
+        </div>
+        <div style="margin-bottom: 14px;">
+          <button class="btn-secondary" id="btn-detect-gps" style="margin-bottom: 10px;">
+            📡 Detect Location via GPS
+          </button>
+          <p style="font-size: 0.78rem; text-align: center; color: var(--text-muted);">or enter manually:</p>
+        </div>
+        <form id="form-manual-loc">
+          <div style="margin-bottom: 10px;">
+            <label style="font-size: 0.8rem; font-weight: 700;">City / Village</label>
+            <input type="text" id="loc-city" value="Guntur" style="width:100%; padding:8px; border-radius:6px; border:1px solid #cbd5e1;">
+          </div>
+          <div style="margin-bottom: 10px;">
+            <label style="font-size: 0.8rem; font-weight: 700;">District</label>
+            <input type="text" id="loc-district" value="Guntur" style="width:100%; padding:8px; border-radius:6px; border:1px solid #cbd5e1;">
+          </div>
+          <div style="margin-bottom: 14px;">
+            <label style="font-size: 0.8rem; font-weight: 700;">State</label>
+            <input type="text" id="loc-state" value="Andhra Pradesh" style="width:100%; padding:8px; border-radius:6px; border:1px solid #cbd5e1;">
+          </div>
+          <button type="submit" class="btn-primary">Update Location</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-target="view-dashboard">
+        <span class="nav-item-icon">🏠</span>
+        <span data-i18n="dashboard">Home</span>
+      </button>
+
+      <button class="nav-item nav-scan-cta" data-target="view-scan">
+        <span class="nav-item-icon">📷</span>
+      </button>
+
+      <button class="nav-item" data-target="view-alerts">
+        <span class="nav-item-icon">🔔</span>
+        <span data-i18n="alerts">Alerts</span>
+      </button>
+
+      <button class="nav-item" data-target="view-history">
+        <span class="nav-item-icon">📜</span>
+        <span data-i18n="history">History</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <!-- JavaScript Scripts Architecture -->
+  <script src="js/config.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/data/cropDatabase.js"></script>
+  <script src="js/services/weatherService.js"></script>
+  <script src="js/services/aiDiagnosisService.js"></script>
+  <script src="js/services/advisoryEngine.js"></script>
+  <script src="js/services/historyService.js"></script>
+  <script src="js/services/exportService.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
